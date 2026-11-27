@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orden de Trabajo</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+
+
+
+    <!-- Barra superior con botón de regreso, fechas/horas y estado de la orden -->
+    <header class="navbar-top">
+        <div class="nav-left">
+            <a href="index.html" style="color: white; text-decoration: none;">
+                <i class="bx bx-chevron-left back-icon"></i>
+            </a>
+
+            <div class="fecha-box" style="display:flex; flex-direction:column; gap:2px; background:#484c52; padding:4px 8px; border-radius:4px;">
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <small style="color:#aaa;">Inicio:</small>
+                    <input type="date" id="inputFechaInicio" style="background:transparent; color:white; border:none; outline:none; font-size:11px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <small style="color:#aaa;">Fin:</small>
+                    <input type="date" id="inputFechaFin" style="background:transparent; color:white; border:none; outline:none; font-size:11px;">
+                </div>
+            </div>
+
+            <div class="hora-box" style="display:flex; flex-direction:column; gap:2px; background:#484c52; padding:4px 8px; border-radius:4px;">
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <i class="bx bx-time-five" style="font-size:12px;"></i>
+                    <input type="time" id="inputHoraInicio" style="background:transparent; color:white; border:none; outline:none; font-size:11px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <i class="bx bx-check-circle" style="font-size:12px;"></i>
+                    <input type="time" id="inputHoraFin" style="background:transparent; color:white; border:none; outline:none; font-size:11px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button type="button" id="btnEstadoOrden" class="tag-badge tag-pendiente" title="Clic para cambiar el estado" style="cursor: pointer; border: none; font-size: 0.95rem; padding: 8px 16px;">
+                En Arreglo
+            </button>
+        </div>
+    </header>
+
+
+
+    <!-- Contenedor principal dividido en dos columnas -->
+    <main class="contenedor-principal">
+
+        <!-- Columna izquierda: cliente, servicios, repuestos y totales -->
+        <section class="columna columna-izquierda">
+            <div class="cliente-header">
+                <h2>
+                    <i class="bx bx-user"></i>
+                    <input type="text" id="inputCliente" placeholder="Nombre y Apellido del Cliente..." style="border:none; border-bottom:1px dashed #aaa; outline:none; font-size:18px; font-weight:bold; width:300px; background:transparent;">
+                </h2>
+            </div>
+
+            <div class="seccion-bloque">
+                <div class="bloque-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <label class="label-title">CARGA RÁPIDA DE ÍTEMS</label>
+                    <span style="font-size: 12px; color: #666;">Escribí el nombre y tocá +</span>
+                </div>
+                <div class="input-box-row">
+                    <div class="search-box">
+                        <input type="text" id="inputItemRapido" placeholder="Ej: Cambio de aceite, Pastillas de freno...">
+                    </div>
+                    <i class="bx bx-plus-circle icon-add" id="btnAbrirModalItem" title="Agregar Servicio o Repuesto" style="cursor:pointer; font-size: 26px; color: #2979ff;"></i>
+                </div>
+            </div>
+
+            <div class="seccion-bloque tabla-servicios">
+                <!-- Tabla superior de servicios -->
+                <div style="margin-bottom: 18px;">
+                    <div style="font-size: 12px; font-weight: bold; color: #2979ff; margin-bottom: 6px; text-transform: uppercase;">
+                        <i class="bx bx-wrench"></i> Servicios Realizados
+                    </div>
+                    <div class="tabla-header-labels" style="display: grid; grid-template-columns: 2fr 3fr 1.5fr 40px; align-items: center;">
+                        <span>NOMBRE</span>
+                        <span>DESCRIPCIÓN</span>
+                        <span>COSTO BASE</span>
+                        <span style="text-align:center;"><i class="bx bx-trash"></i></span>
+                    </div>
+                    <div id="contenedorServicios"></div>
+                </div>
+
+                <!-- Tabla inferior de repuestos -->
+                <div style="border-top: 1px solid #e0e0e0; padding-top: 14px;">
+                    <div style="font-size: 12px; font-weight: bold; color: #2979ff; margin-bottom: 6px; text-transform: uppercase;">
+                        <i class="bx bx-cog"></i> Repuestos Utilizados
+                    </div>
+                    <div class="tabla-header-labels" style="display: grid; grid-template-columns: 2fr 2fr 1fr 1.5fr 40px; align-items: center;">
+                        <span>NOMBRE</span>
+                        <span>PROVEEDOR</span>
+                        <span>STOCK</span>
+                        <span>PRECIO</span>
+                        <span style="text-align:center;"><i class="bx bx-trash"></i></span>
+                    </div>
+                    <div id="contenedorRepuestos"></div>
+                </div>
+
+                <div class="btn-agregar-link" id="linkAbrirModalItem" style="cursor:pointer; margin-top: 12px;">
+                    <strong>+ Agregar nuevo servicio o repuesto</strong>
+                </div>
+            </div>
+
+            <!-- Pie de costos con mano de obra, IVA fijo y total -->
+            <div class="totales-footer">
+                <div class="total-item">
+                    <label>MANO DE OBRA</label>
+                    <input type="number" id="inputManoObra" value="0" class="total-box" style="width: 110px; border:1px solid #ddd; outline:none;">
+                </div>
+                <div class="total-item">
+                    <label>IMPUESTO AL VALOR AGREGADO (IVA)</label>
+                    <div class="total-box" id="txtIva" style="width: 110px; color: #555; cursor: not-allowed; user-select: none;">21%</div>
+                </div>
+                <div class="total-item">
+                    <label>TOTAL</label>
+                    <div class="total-box total-destacado" id="txtTotal">$ 0</div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Columna derecha: pestañas de vehículo, fotos, notas, pago y botón guardar -->
+        <section class="columna columna-derecha">
+            <nav class="tabs-nav">
+                <a href="#" class="tab-item active" data-tab="tab-vehiculo">Vehículo</a>
+                <a href="#" class="tab-item" data-tab="tab-fotos">Fotos</a>
+                <a href="#" class="tab-item" data-tab="tab-notas">Notas</a>
+                <a href="#" class="tab-item" data-tab="tab-pago">Pago</a>
+            </nav>
+
+            <!-- Pestaña 1: datos técnicos y estado del vehículo -->
+            <div id="tab-vehiculo" class="tab-content active">
+                <div class="card-vehiculo">
+                    <div class="vehiculo-logo">
+                        <i class="bx bx-car"></i>
+                    </div>
+                    <div class="vehiculo-info" style="flex:1;">
+                        <div style="display:flex; gap:6px; margin-bottom:4px;">
+                            <input type="text" id="inputMarca" placeholder="Marca (ej: Ford)" style="font-weight:bold; border:none; border-bottom:1px solid #ccc; width:48%; font-size:14px; outline:none;">
+                            <input type="text" id="inputModelo" placeholder="Modelo (ej: Explorer)" style="font-weight:bold; border:none; border-bottom:1px solid #ccc; width:48%; font-size:14px; outline:none;">
+                        </div>
+                        <p>
+                            <input type="text" id="inputPatente" placeholder="PATENTE (ej: AA123BC)" style="text-transform:uppercase; border:none; border-bottom:1px solid #ccc; font-size:12px; font-weight:bold; color:#555; outline:none; width:100px;">
+                        </p>
+                        <p style="display:flex; gap:6px; margin-top:4px;">
+                            <input type="number" id="inputAnio" placeholder="Año" style="border:none; border-bottom:1px solid #ccc; font-size:12px; width:50px; outline:none;"> -
+                            <input type="text" id="inputColor" placeholder="Color" style="border:none; border-bottom:1px solid #ccc; font-size:12px; width:70px; outline:none;">
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-2-cols">
+                    <div>
+                        <label class="label-title">KILOMETRAJE</label>
+                        <div class="km-input-group">
+                            <input type="number" id="inputKilometros" placeholder="Ej: 35000" min="0">
+                            <select id="selectUnidadKm">
+                                <option value="Kms." selected>Kms.</option>
+                                <option value="Mi.">Mi.</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label-title">NIVEL DE COMBUSTIBLE (APROXIMADO)</label>
+                        <div class="combustible-control">
+                            <div class="combustible-slider-wrapper">
+                                <div class="combustible-segmentos" id="barraSegmentosCombustible">
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                    <div class="seg"></div>
+                                </div>
+                                <input type="range" id="inputCombustible" min="0" max="100" value="38" class="combustible-range-input">
+                            </div>
+                            <span class="combustible-porcentaje" id="txtCombustiblePorcentaje">38%</span>
+                        </div>
+                        <div class="combustible-labels">
+                            <span>E</span><span>1/4</span><span>1/2</span><span>3/4</span><span>F</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seccion-bloque" style="margin-top:15px;">
+                    <label class="label-title">ESTADO GENERAL DEL VEHÍCULO</label>
+                    <textarea id="txtEstadoRecepcion" class="textarea-fake" style="width:100%; border:1px solid #e0e0e0; outline:none; resize:none;" placeholder="Datos generales sobre el vehículo (por ejemplo: 'abolladura en puerta derecha...')"></textarea>
+                </div>
+
+                <div class="inventario-seccion">
+                    <label class="label-title">INVENTARIO DEL VEHÍCULO</label>
+                    <textarea id="txtInventarioVehiculo" class="textarea-fake" style="width:100%; border:1px solid #e0e0e0; outline:none; resize:none;" placeholder="Inventario... (Por ejemplo: Rueda de auxilio - Matafuegos - Crique - Documentación...)"></textarea>
+                </div>
+            </div>
+
+            <!-- Pestaña 2: carga y galería de fotos del vehículo -->
+            <div id="tab-fotos" class="tab-content">
+                <label class="label-title">REGISTRO FOTOGRÁFICO DEL VEHÍCULO</label>
+                <div id="dropzoneFotos" style="border: 2px dashed #ccc; padding: 30px; text-align: center; border-radius: 8px; margin-top: 10px; cursor: pointer; background: #fafafa;">
+                    <i class="bx bx-cloud-upload" style="font-size: 40px; color: #2979ff;"></i>
+                    <p style="margin-top: 10px; color: #666; font-weight: bold;">Hacé clic o arrastrá fotos del vehículo aquí</p>
+                    <small style="color: #aaa;">(Imágenes de recepción, daños o repuestos viejos)</small>
+                </div>
+                <input type="file" id="inputSubirFotos" accept="image/*" multiple style="display: none;">
+                <div id="galeriaFotos" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;"></div>
+            </div>
+
+            <!-- Pestaña 3: notas internas de la reparación -->
+            <div id="tab-notas" class="tab-content">
+                <label class="label-title">NOTAS INTERNAS Y OBSERVACIONES</label>
+                <textarea id="txtNotasInternas" class="textarea-fake" style="width:100%; height: 350px; border:1px solid #e0e0e0; outline:none; resize:none;" placeholder="Escribí notas internas sobre la reparación, comentarios del cliente o indicaciones para los mecánicos..."></textarea>
+            </div>
+
+            <!-- Pestaña 4: método de pago, cuotas y generación de factura PDF -->
+            <div id="tab-pago" class="tab-content">
+                <label class="label-title">GESTIÓN DE PAGO Y FACTURACIÓN</label>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0; margin-top: 10px;">
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size: 11px; font-weight: bold; color: #555;">MÉTODO DE PAGO</label>
+                        <select id="selectMetodoPago" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px; outline: none;">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia Bancaria</option>
+                            <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                            <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                        </select>
+                    </div>
+
+                    <div id="grupoCuotas" style="display: none; margin-bottom: 12px;">
+                        <label style="font-size: 11px; font-weight: bold; color: #555;">CUOTAS</label>
+                        <select id="selectCuotas" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px; outline: none;">
+                            <option value="1">1 cuota</option>
+                            <option value="3">3 cuotas</option>
+                            <option value="6">6 cuotas</option>
+                            <option value="12">12 cuotas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11px; font-weight: bold; color: #555;">ESTADO DEL PAGO</label>
+                        <select id="selectEstadoPago" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px; outline: none;">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Parcial">Pago Parcial / Seña</option>
+                            <option value="Pagado">Pagado / Cancelado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" id="btnImprimirFactura" style="margin-top: 15px; width: 100%; padding: 11px; background-color: #2979ff; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="bx bx-printer" style="font-size: 18px;"></i> Imprimir factura
+                </button>
+            </div>
+
+            <!-- Botón principal para guardar la orden en la base de datos -->
+            <div class="imprimir-container" style="margin-top:auto; padding-top:15px;">
+                <button type="button" class="btn-imprimir" id="btnGuardarCambios" style="cursor:pointer;">Guardar cambios</button>
+            </div>
+        </section>
+    </main>
+
+
+
+    <!-- Ventana modal para agregar servicios o repuestos a la orden -->
+    <div id="modalAgregarItem" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000;">
+        <div class="modal-box" style="background: #fff; padding: 25px; border-radius: 10px; width: 90%; max-width: 420px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 18px;">Agregar a la Orden</h3>
+                <button type="button" id="btnCerrarModalItem" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666;">&times;</button>
+            </div>
+
+            <form id="formAgregarItem">
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label style="font-size: 12px; font-weight: bold; color: #444;">TIPO DE REGISTRO (TABLA DESTINO)</label>
+                    <select id="selectTipoItem" style="width: 100%; padding: 9px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; font-weight: bold;">
+                        <option value="servicio">Servicio (Tabla servicios)</option>
+                        <option value="repuesto">Repuesto (Tabla repuestos)</option>
+                    </select>
+                </div>
+
+                <!-- Campos para servicio -->
+                <div id="camposServicio">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Nombre del Servicio:</label>
+                        <input type="text" id="servNombre" placeholder="Ej: Alineación y balanceo" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Costo Base ($):</label>
+                        <input type="number" id="servCostoBase" step="0.01" placeholder="0.00" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Descripción:</label>
+                        <textarea id="servDescripcion" rows="2" placeholder="Detalle del servicio..." style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; resize: none;"></textarea>
+                    </div>
+                </div>
+
+                <!-- Campos para repuesto -->
+                <div id="camposRepuesto" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Proveedor:</label>
+                        <select id="repProveedor" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                            <option value="">Seleccione un proveedor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Nombre del Repuesto:</label>
+                        <input type="text" id="repNombre" placeholder="Ej: Filtro de aceite" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Precio ($):</label>
+                        <input type="number" id="repPrecio" step="0.01" placeholder="0.00" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label style="font-size: 12px; font-weight: bold; color: #555;">Stock:</label>
+                        <input type="number" id="repStock" placeholder="Ej: 10" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-imprimir" style="width: 100%; padding: 10px; cursor: pointer;">
+                    Agregar a la orden
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Enlace al archivo principal de lógica JavaScript -->
+    <script src="script.js?v=10"></script>
+</body>
+</html>
