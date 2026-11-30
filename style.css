@@ -1,4 +1,3 @@
-/* Estilos generales y tipografía base */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -7,14 +6,12 @@
 }
 
 body {
-    background-color: #3b3f44;
+    background-color: #3b3f44; 
     color: #333;
     font-size: 13px;
 }
 
 
-
-/* Barra superior de navegación (index.html y detalle.html) */
 .navbar-top {
     background-color: #35383d;
     color: #fff;
@@ -60,9 +57,11 @@ body {
     font-size: 10px;
 }
 
+.nav-btn {
+    font-size: 18px;
+    color: #ccc;
+}
 
-
-/* Etiquetas de estado de las órdenes */
 .tag-badge {
     padding: 5px 12px;
     border-radius: 4px;
@@ -71,23 +70,24 @@ body {
 }
 
 .tag-listo {
-    background-color: #2ecc71;
+    background-color:#00b894;
     color: white;
 }
-
 .tag-pendiente {
     background-color: #f76c6c;
     color: white;
 }
 
-.tag-espera {
-    background-color: #f39c12;
+.btn-pago {
+    background-color: #00b894;
     color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: bold;
 }
 
 
-
-/* Estructura de dos columnas en detalle.html */
 .contenedor-principal {
     display: flex;
     gap: 20px;
@@ -114,8 +114,6 @@ body {
 }
 
 
-
-/* Cabecera del cliente y bloques de formulario */
 .cliente-header {
     display: flex;
     justify-content: space-between;
@@ -129,6 +127,11 @@ body {
     align-items: center;
     gap: 8px;
     color: #111;
+}
+
+.icon-expand {
+    font-size: 18px;
+    color: #777;
 }
 
 .seccion-bloque {
@@ -152,10 +155,27 @@ body {
     margin-bottom: 8px;
 }
 
+.radio-group {
+    display: flex;
+    gap: 15px;
+    font-size: 12px;
+    color: #666;
+}
+
 .input-box-row {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.input-fake {
+    flex: 1;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 10px 14px;
+    background-color: #fff;
+    color: #333;
+    font-size: 13px;
 }
 
 .icon-add {
@@ -163,9 +183,7 @@ body {
     color: #aaa;
 }
 
-
-
-/* Tablas de servicios y repuestos en detalle.html */
+/* TABLA DE SERVICIOS */
 .tabla-servicios {
     border: 1px solid #e2e8f0;
     border-radius: 6px;
@@ -188,9 +206,13 @@ body {
     padding: 10px 0;
 }
 
-.icon-delete {
-    color: #e74c3c;
-}
+.col-main { flex: 3; display: flex; align-items: center; gap: 5px; }
+.col-num { flex: 1; text-align: right; }
+.col-action { flex: 1; text-align: right; display: flex; justify-content: flex-end; gap: 6px; }
+
+.info-icon { color: #3498db; }
+.icon-check { color: #888; }
+.icon-delete { color: #e74c3c; }
 
 .btn-agregar-link {
     margin-top: 15px;
@@ -202,8 +224,6 @@ body {
 }
 
 
-
-/* Pie de costos (mano de obra, IVA y total) */
 .totales-footer {
     margin-top: auto;
     display: flex;
@@ -224,6 +244,18 @@ body {
     font-weight: bold;
 }
 
+.badge-discount {
+    background-color: #ccc;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
 .total-box {
     background-color: #f1f3f5;
     padding: 10px 18px;
@@ -239,8 +271,6 @@ body {
 }
 
 
-
-/* Navegación por pestañas de la columna derecha */
 .tabs-nav {
     display: flex;
     gap: 15px;
@@ -254,7 +284,6 @@ body {
     font-weight: bold;
     padding-bottom: 8px;
     font-size: 13px;
-    cursor: pointer;
 }
 
 .tab-item.active {
@@ -262,17 +291,6 @@ body {
     border-bottom: 3px solid #1a73e8;
 }
 
-.tab-content {
-    display: none;
-}
-
-.tab-content.active {
-    display: block;
-}
-
-
-
-/* Tarjeta de datos del vehículo y controles de kilometraje/combustible */
 .card-vehiculo {
     border: 1px solid #e0e0e0;
     border-radius: 8px;
@@ -281,6 +299,7 @@ body {
     align-items: center;
     gap: 15px;
     margin-bottom: 20px;
+    position: relative;
 }
 
 .vehiculo-logo {
@@ -291,9 +310,31 @@ body {
     border-radius: 50px;
 }
 
+.vehiculo-info h3 {
+    font-size: 15px;
+    color: #222;
+}
+
 .vehiculo-info p {
     color: #666;
     font-size: 12px;
+}
+
+.vehiculo-acciones {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.text-editar {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.icon-close {
+    color: #e74c3c;
+    font-size: 18px;
 }
 
 .grid-2-cols {
@@ -302,80 +343,27 @@ body {
     gap: 15px;
 }
 
-.km-input-group {
-    display: flex;
-    align-items: center;
-    background-color: #fff;
-    border: 1px solid #dcdfe6;
-    border-radius: 8px;
-    overflow: hidden;
-    height: 38px;
-}
-
-.km-input-group input {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 0 12px;
-    font-size: 14px;
-    width: 100%;
-}
-
-.km-input-group select {
-    border: none;
-    border-left: 1px solid #dcdfe6;
-    background-color: #f8f9fa;
-    color: #333;
-    font-weight: bold;
-    font-size: 13px;
-    padding: 0 10px;
-    height: 100%;
-    outline: none;
-    cursor: pointer;
-}
-
-.combustible-control {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 38px;
-}
-
-.combustible-slider-wrapper {
-    position: relative;
-    flex: 1;
-    height: 24px;
-}
-
-.combustible-segmentos {
-    display: flex;
-    width: 100%;
-    height: 100%;
+.border-grey {
     border: 1px solid #ccc;
-    border-radius: 4px;
-    overflow: hidden;
-    background-color: #fff;
 }
 
-.combustible-segmentos .seg {
+/* COMBUSTIBLE BAR */
+.combustible-bar {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+
+.combustible-bar .bar {
+    height: 16px;
     flex: 1;
-    border-right: 1px solid #ddd;
-    transition: background 0.1s ease;
+    background-color: #eee;
+    border: 1px solid #ddd;
 }
 
-.combustible-segmentos .seg:last-child {
-    border-right: none;
-}
-
-.combustible-range-input {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: ew-resize;
-    margin: 0;
+.combustible-bar .bar.full {
+    background-color: #00b894;
+    border-color: #00b894;
 }
 
 .combustible-porcentaje {
@@ -393,9 +381,23 @@ body {
     padding-right: 35px;
 }
 
+.margin-v {
+    margin: 15px 0;
+}
 
+.btn-gris {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
 
-/* Áreas de texto y botón guardar de detalle.html */
 .textarea-fake {
     border: 1px solid #e0e0e0;
     border-radius: 4px;
@@ -405,8 +407,23 @@ body {
     font-weight: 500;
 }
 
+/* INVENTARIO */
 .inventario-seccion {
     margin-top: 15px;
+}
+
+.inventario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    font-size: 12px;
+    color: #333;
+}
+
+.inventario-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .imprimir-container {
@@ -427,9 +444,7 @@ body {
     cursor: pointer;
 }
 
-
-
-/* Buscador y grilla de tarjetas en index.html */
+/* --- ESTILOS ADICIONALES PARA EL MENÚ PRINCIPAL --- */
 .contenedor-menu-principal {
     padding: 20px 40px;
     background-color: #eef2f5;
@@ -476,6 +491,7 @@ body {
     cursor: pointer;
 }
 
+/* CARDS DE CLIENTES */
 .contenedor-cards-vehiculos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -515,6 +531,9 @@ body {
     letter-spacing: 1px;
     font-size: 12px;
 }
+
+.tag-listo { background-color: #2ecc71; color: white; }
+.tag-espera { background-color: #f39c12; color: white; }
 
 .card-cliente-body h3 {
     font-size: 16px;
@@ -562,18 +581,106 @@ body {
     font-size: 15px;
 }
 
-
-
-/* Modal bloqueante para inicio de sesión de mecánico */
+/* Modal bloqueante obligatorio */
 #modalLogin {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 99999;
+    background: rgba(0, 0, 0, 0.85); /* Fondo oscuro bloqueante */
+    z-index: 99999; /* Asegura quedar por encima de todo */
     display: flex;
     align-items: center;
     justify-content: center;
+}
+/* PESTAÑAS Y CONTENIDO DE TAB (DETALLE) */
+.tab-item {
+    cursor: pointer;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* KILOMETRAJE + SELECTOR KMS/MI */
+.km-input-group {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 38px;
+}
+
+.km-input-group input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 0 12px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.km-input-group select {
+    border: none;
+    border-left: 1px solid #dcdfe6;
+    background-color: #f8f9fa;
+    color: #333;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 0 10px;
+    height: 100%;
+    outline: none;
+    cursor: pointer;
+}
+
+/* SLIDER SEGMENTADO DE COMBUSTIBLE */
+.combustible-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+}
+
+.combustible-slider-wrapper {
+    position: relative;
+    flex: 1;
+    height: 24px;
+}
+
+.combustible-segmentos {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+.combustible-segmentos .seg {
+    flex: 1;
+    border-right: 1px solid #ddd;
+    transition: background 0.1s ease;
+}
+
+.combustible-segmentos .seg:last-child {
+    border-right: none;
+}
+
+.combustible-range-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    margin: 0;
 }

@@ -1,15 +1,15 @@
 <?php
-// Configuración de respuesta JSON y datos de conexión a MySQL
+// Configuración de cabeceras para permitir peticiones JSON
+header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
 $host = "localhost";
 $db_name = "taller_mecanico";
 $username = "root";
-$password = "";
+$password = ""; // Contraseña por defecto de XAMPP
 
-
-
-// Conexión a la base de datos usando PDO con manejo de errores
 try {
     $pdo = new PDO("mysql:host=" . $host . ";dbname=" . $db_name . ";charset=utf8mb4", $username, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

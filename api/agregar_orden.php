@@ -1,7 +1,6 @@
 <?php
 require_once "db.php";
 
-// Recibe el objeto JSON enviado al presionar Guardar cambios
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (!$data) {
@@ -9,15 +8,15 @@ if (!$data) {
     exit();
 }
 
-
-
 try {
-    // Inicia una transacción para asegurar que todas las tablas se guarden juntas
     $pdo->beginTransaction();
 
     $id_orden       = intval($data['id_orden'] ?? 0);
     $estado         = trim($data['estado'] ?? 'Ingresado');
+    $id_cliente_in  = intval($data['id_cliente'] ?? 0);
     $nombre_cliente = trim($data['nombre_cliente'] ?? '');
+    $dni_cliente    = trim($data['dni_cliente'] ?? '');
+    $tel_cliente    = trim($data['telefono_cliente'] ?? 'S/D');
     $problema       = trim($data['problema'] ?? '');
     $patente        = strtoupper(trim($data['patente'] ?? ''));
     $marca          = trim($data['marca'] ?? '');
@@ -30,45 +29,58 @@ try {
     $inventario     = trim($data['inventario'] ?? '');
     $fotos          = trim($data['fotos'] ?? '');
     $id_mecanico    = intval($data['id_mecanico'] ?? 0);
+    $mano_obra      = floatval($data['mano_obra'] ?? 0);
+    $metodo_pago    = trim($data['metodo_pago'] ?? 'Efectivo');
+    $cuotas         = intval($data['cuotas'] ?? 1);
+    $estado_pago    = trim($data['estado_pago'] ?? 'Pendiente');
     $total          = floatval($data['total'] ?? 0);
     $fecha_inicio   = !empty($data['fecha_inicio']) ? $data['fecha_inicio'] : date('Y-m-d H:i:s');
     $fecha_fin      = !empty($data['fecha_fin']) ? $data['fecha_fin'] : null;
 
-    if ($nombre_cliente === '' || $patente === '' || $id_mecanico <= 0) {
+    if ($patente === '' || $id_mecanico <= 0 || ($id_cliente_in <= 0 && $nombre_cliente === '')) {
         throw new Exception("Faltan datos obligatorios (cliente, patente o mecánico).");
     }
 
 
 
-    // Paso 1: busca el cliente por nombre o lo crea si es nuevo
-    $partesNombre = explode(" ", $nombre_cliente, 2);
-    $nomCli = $partesNombre[0];
-    $apeCli = $partesNombre[1] ?? '';
-
-    $stmtCliente = $pdo->prepare("SELECT id_cliente FROM clientes WHERE TRIM(CONCAT(nombre, ' ', IFNULL(apellido, ''))) = :completo OR nombre = :nom LIMIT 1");
-    $stmtCliente->execute(['completo' => $nombre_cliente, 'nom' => $nomCli]);
-    $cli = $stmtCliente->fetch();
-
-    if ($cli) {
-        $id_cliente = $cli['id_cliente'];
+    // Paso 1: Identificar al cliente por su ID exacto o DNI para evitar reasignar autos por nombres repetidos
+    if ($id_cliente_in > 0) {
+        $id_cliente = $id_cliente_in;
     } else {
-        $dniTemporal = 'S/D-' . substr(uniqid(), -6);
-        $stmtInsCli = $pdo->prepare("INSERT INTO clientes (nombre, apellido, dni, telefono) VALUES (:nom, :ape, :dni, 'S/D')");
-        $stmtInsCli->execute([
-            'nom' => $nomCli,
-            'ape' => $apeCli,
-            'dni' => $dniTemporal
-        ]);
-        $id_cliente = $pdo->lastInsertId();
+        $cli = null;
+        if ($dni_cliente !== '') {
+            $stmtDni = $pdo->prepare("SELECT id_cliente FROM clientes WHERE dni = :dni LIMIT 1");
+            $stmtDni->execute(['dni' => $dni_cliente]);
+            $cli = $stmtDni->fetch();
+        }
+
+        if ($cli) {
+            $id_cliente = $cli['id_cliente'];
+        } else {
+            $partesNombre = explode(" ", $nombre_cliente, 2);
+            $nomCli = $partesNombre[0];
+            $apeCli = $partesNombre[1] ?? '';
+            $dniFinal = $dni_cliente !== '' ? $dni_cliente : ('S/D-' . substr(uniqid(), -6));
+
+            $stmtInsCli = $pdo->prepare("INSERT INTO clientes (nombre, apellido, dni, telefono) VALUES (:nom, :ape, :dni, :tel)");
+            $stmtInsCli->execute([
+                'nom' => $nomCli,
+                'ape' => $apeCli,
+                'dni' => $dniFinal,
+                'tel' => $tel_cliente !== '' ? $tel_cliente : 'S/D'
+            ]);
+            $id_cliente = $pdo->lastInsertId();
+        }
     }
 
 
 
-    // Paso 2: actualiza el vehículo si la patente ya existe o lo inserta si es nuevo
-    $stmtVeh = $pdo->prepare("SELECT patente FROM vehiculos WHERE patente = :pat");
+    // Paso 2: Insertar o actualizar vehículo manteniendo la integridad del propietario
+    $stmtVeh = $pdo->prepare("SELECT patente, id_cliente FROM vehiculos WHERE patente = :pat");
     $stmtVeh->execute(['pat' => $patente]);
+    $vehExistente = $stmtVeh->fetch();
 
-    if ($stmtVeh->fetch()) {
+    if ($vehExistente) {
         $stmtUpdVeh = $pdo->prepare("UPDATE vehiculos 
             SET id_cliente = :id_cli, marca = :marca, modelo = :modelo, anio = :anio, 
                 color = :color, kilometraje = :km, nivel_combustible = :comb, 
@@ -108,58 +120,29 @@ try {
 
 
 
-    // Paso 3: inserta los servicios nuevos y guarda su ID
-    $id_servicio_final = null;
-    $servicios = $data['servicios'] ?? [];
-    if (is_array($servicios)) {
-        foreach ($servicios as $s) {
-            $id_s = intval($s['id_servicio'] ?? 0);
-            if ($id_s > 0) {
-                $id_servicio_final = $id_s;
-            } else {
-                $stmtInsServ = $pdo->prepare("INSERT INTO servicios (nombre, costo_base, descripcion) VALUES (:nom, :costo, :desc)");
-                $stmtInsServ->execute([
-                    'nom'   => trim($s['nombre'] ?? 'Servicio'),
-                    'costo' => floatval($s['costo_base'] ?? 0),
-                    'desc'  => trim($s['descripcion'] ?? '')
-                ]);
-                $id_servicio_final = $pdo->lastInsertId();
-            }
-        }
-    }
-
-
-
-    // Paso 4: inserta los repuestos nuevos y guarda su ID
-    $id_repuesto_final = null;
-    $repuestos = $data['repuestos'] ?? [];
-    if (is_array($repuestos)) {
-        foreach ($repuestos as $r) {
-            $id_r = intval($r['id_repuesto'] ?? 0);
-            if ($id_r > 0) {
-                $id_repuesto_final = $id_r;
-            } else {
-                $id_prov = intval($r['id_proveedor'] ?? 0);
-                $stmtInsRep = $pdo->prepare("INSERT INTO repuestos (id_proveedor, nombre, precio, stock) VALUES (:prov, :nom, :precio, :stock)");
-                $stmtInsRep->execute([
-                    'prov'   => $id_prov > 0 ? $id_prov : null,
-                    'nom'    => trim($r['nombre'] ?? 'Repuesto'),
-                    'precio' => floatval($r['precio'] ?? 0),
-                    'stock'  => intval($r['stock'] ?? 0)
-                ]);
-                $id_repuesto_final = $pdo->lastInsertId();
-            }
-        }
-    }
-
-
-
-    // Paso 5: actualiza la orden existente o crea una nueva en ordenes_trabajo
+    // Paso 3: Si es una edición, restaurar stock previo y limpiar detalles anteriores para recalcular
+    $estadoAnterior = '';
     if ($id_orden > 0) {
+        $stmtEst = $pdo->prepare("SELECT estado FROM ordenes_trabajo WHERE id_orden = :id");
+        $stmtEst->execute(['id' => $id_orden]);
+        $estadoAnterior = $stmtEst->fetchColumn() ?: '';
+
+        if ($estadoAnterior !== 'Cancelado') {
+            $stmtOldRep = $pdo->prepare("SELECT id_repuesto, cantidad FROM detalle_repuestos WHERE id_orden = :id");
+            $stmtOldRep->execute(['id' => $id_orden]);
+            while ($old = $stmtOldRep->fetch()) {
+                $pdo->prepare("UPDATE repuestos SET stock = stock + :cant WHERE id_repuesto = :id_r")
+                    ->execute(['cant' => $old['cantidad'], 'id_r' => $old['id_repuesto']]);
+            }
+        }
+
+        $pdo->prepare("DELETE FROM detalle_servicios WHERE id_orden = :id")->execute(['id' => $id_orden]);
+        $pdo->prepare("DELETE FROM detalle_repuestos WHERE id_orden = :id")->execute(['id' => $id_orden]);
+
         $stmtUpdOrden = $pdo->prepare("UPDATE ordenes_trabajo 
             SET patente = :pat, id_mecanico = :id_mec, fecha_inicio = :f_ini, fecha_fin = :f_fin, 
-                estado = :estado, id_servicio = :id_serv, id_repuesto = :id_rep, 
-                notas_mecanico = :notas, total = :total 
+                estado = :estado, notas_mecanico = :notas, mano_obra = :mo, 
+                metodo_pago = :mp, cuotas = :cuotas, estado_pago = :ep, total = :total 
             WHERE id_orden = :id_orden");
         $stmtUpdOrden->execute([
             'pat'      => $patente,
@@ -167,32 +150,128 @@ try {
             'f_ini'    => $fecha_inicio,
             'f_fin'    => $fecha_fin,
             'estado'   => $estado,
-            'id_serv'  => $id_servicio_final,
-            'id_rep'   => $id_repuesto_final,
             'notas'    => $problema,
+            'mo'       => $mano_obra,
+            'mp'       => $metodo_pago,
+            'cuotas'   => $cuotas,
+            'ep'       => $estado_pago,
             'total'    => $total,
             'id_orden' => $id_orden
         ]);
     } else {
         $stmtInsOrden = $pdo->prepare("INSERT INTO ordenes_trabajo 
-            (patente, id_mecanico, fecha_inicio, fecha_fin, estado, id_servicio, id_repuesto, notas_mecanico, total) 
-            VALUES (:pat, :id_mec, :f_ini, :f_fin, :estado, :id_serv, :id_rep, :notas, :total)");
+            (patente, id_mecanico, fecha_inicio, fecha_fin, estado, notas_mecanico, mano_obra, metodo_pago, cuotas, estado_pago, total) 
+            VALUES (:pat, :id_mec, :f_ini, :f_fin, :estado, :notas, :mo, :mp, :cuotas, :ep, :total)");
         $stmtInsOrden->execute([
-            'pat'     => $patente,
-            'id_mec'  => $id_mecanico,
-            'f_ini'   => $fecha_inicio,
-            'f_fin'   => $fecha_fin,
-            'estado'  => $estado,
-            'id_serv' => $id_servicio_final,
-            'id_rep'  => $id_repuesto_final,
-            'notas'   => $problema,
-            'total'   => $total
+            'pat'    => $patente,
+            'id_mec' => $id_mecanico,
+            'f_ini'  => $fecha_inicio,
+            'f_fin'  => $fecha_fin,
+            'estado' => $estado,
+            'notas'  => $problema,
+            'mo'     => $mano_obra,
+            'mp'     => $metodo_pago,
+            'cuotas' => $cuotas,
+            'ep'     => $estado_pago,
+            'total'  => $total
         ]);
+        $id_orden = $pdo->lastInsertId();
     }
 
-    // Confirma todos los cambios en la base de datos
+
+
+    // Paso 4: Guardar TODOS los servicios en detalle_servicios usando el catálogo sin duplicar
+    $servicios = $data['servicios'] ?? [];
+    if (is_array($servicios)) {
+        $stmtInsDetServ = $pdo->prepare("INSERT INTO detalle_servicios (id_orden, id_servicio, cantidad, precio_aplicado) 
+                                         VALUES (:id_ord, :id_serv, :cant, :precio)");
+        foreach ($servicios as $s) {
+            $id_s   = intval($s['id_servicio'] ?? 0);
+            $cant_s = max(1, intval($s['cantidad'] ?? 1));
+            $precio = floatval($s['costo_base'] ?? 0);
+
+            if ($id_s <= 0) {
+                $nomServ = trim($s['nombre'] ?? 'Servicio');
+                $stmtBusqServ = $pdo->prepare("SELECT id_servicio FROM servicios WHERE LOWER(nombre) = LOWER(:nom) LIMIT 1");
+                $stmtBusqServ->execute(['nom' => $nomServ]);
+                $id_s = intval($stmtBusqServ->fetchColumn());
+
+                if ($id_s <= 0) {
+                    $stmtInsServ = $pdo->prepare("INSERT INTO servicios (nombre, costo_base, descripcion) VALUES (:nom, :costo, :desc)");
+                    $stmtInsServ->execute([
+                        'nom'   => $nomServ,
+                        'costo' => $precio,
+                        'desc'  => trim($s['descripcion'] ?? '')
+                    ]);
+                    $id_s = $pdo->lastInsertId();
+                }
+            }
+
+            $stmtInsDetServ->execute([
+                'id_ord'  => $id_orden,
+                'id_serv' => $id_s,
+                'cant'    => $cant_s,
+                'precio'  => $precio
+            ]);
+        }
+    }
+
+
+
+    // Paso 5: Guardar TODOS los repuestos en detalle_repuestos y descontar stock real
+    $repuestos = $data['repuestos'] ?? [];
+    if (is_array($repuestos)) {
+        $stmtInsDetRep = $pdo->prepare("INSERT INTO detalle_repuestos (id_orden, id_repuesto, cantidad, precio_aplicado) 
+                                        VALUES (:id_ord, :id_rep, :cant, :precio)");
+        foreach ($repuestos as $r) {
+            $id_r   = intval($r['id_repuesto'] ?? 0);
+            $cant_r = max(1, intval($r['cantidad'] ?? 1));
+            $precio = floatval($r['precio'] ?? 0);
+
+            if ($id_r <= 0) {
+                $nomRep = trim($r['nombre'] ?? 'Repuesto');
+                $stmtBusqRep = $pdo->prepare("SELECT id_repuesto FROM repuestos WHERE LOWER(nombre) = LOWER(:nom) LIMIT 1");
+                $stmtBusqRep->execute(['nom' => $nomRep]);
+                $id_r = intval($stmtBusqRep->fetchColumn());
+
+                if ($id_r <= 0) {
+                    $id_prov = intval($r['id_proveedor'] ?? 0);
+                    $stmtInsRep = $pdo->prepare("INSERT INTO repuestos (id_proveedor, nombre, precio, stock) VALUES (:prov, :nom, :precio, :stock)");
+                    $stmtInsRep->execute([
+                        'prov'   => $id_prov > 0 ? $id_prov : null,
+                        'nom'    => $nomRep,
+                        'precio' => $precio,
+                        'stock'  => max($cant_r, intval($r['stock'] ?? 0))
+                    ]);
+                    $id_r = $pdo->lastInsertId();
+                }
+            }
+
+            // Validar y descontar stock si la orden no está cancelada
+            if ($estado !== 'Cancelado') {
+                $stmtStock = $pdo->prepare("SELECT nombre, stock FROM repuestos WHERE id_repuesto = :id_r");
+                $stmtStock->execute(['id_r' => $id_r]);
+                $repDB = $stmtStock->fetch();
+
+                if ($repDB && intval($repDB['stock']) < $cant_r) {
+                    throw new Exception("Stock insuficiente para '" . $repDB['nombre'] . "' (disponible: " . $repDB['stock'] . ").");
+                }
+
+                $pdo->prepare("UPDATE repuestos SET stock = stock - :cant WHERE id_repuesto = :id_r")
+                    ->execute(['cant' => $cant_r, 'id_r' => $id_r]);
+            }
+
+            $stmtInsDetRep->execute([
+                'id_ord' => $id_orden,
+                'id_rep' => $id_r,
+                'cant'   => $cant_r,
+                'precio' => $precio
+            ]);
+        }
+    }
+
     $pdo->commit();
-    echo json_encode(["status" => "ok"]);
+    echo json_encode(["status" => "ok", "id_orden" => $id_orden]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

@@ -1,31 +1,44 @@
 <?php
 require_once "db.php";
 
-// Recibe el JSON enviado desde el formulario de login o registro
 $data = json_decode(file_get_contents("php://input"), true);
 $accion = $data['accion'] ?? '';
 
 
 
-// Proceso de inicio de sesión: busca el usuario y contraseña en la tabla mecanicos
+// Proceso de inicio de sesión con validación de hash bcrypt y migración automática de claves antiguas
 if ($accion === 'login') {
-    $usuario = trim($data['usuario'] ?? '');
+    $usuario  = trim($data['usuario'] ?? '');
     $password = trim($data['password'] ?? '');
 
-    $stmt = $pdo->prepare("SELECT * FROM mecanicos WHERE LOWER(usuario) = LOWER(:usuario) AND password = :pass");
-    $stmt->execute(['usuario' => $usuario, 'pass' => $password]);
+    $stmt = $pdo->prepare("SELECT * FROM mecanicos WHERE LOWER(usuario) = LOWER(:usuario) AND activo = 1 LIMIT 1");
+    $stmt->execute(['usuario' => $usuario]);
     $mecanico = $stmt->fetch();
 
+    $autenticado = false;
     if ($mecanico) {
+        if (password_verify($password, $mecanico['password'])) {
+            $autenticado = true;
+        } elseif ($mecanico['password'] === $password) {
+            // Si la contraseña estaba en texto plano, la encripta automáticamente en la base de datos
+            $nuevoHash = password_hash($password, PASSWORD_DEFAULT);
+            $upd = $pdo->prepare("UPDATE mecanicos SET password = :hash WHERE id_mecanico = :id");
+            $upd->execute(['hash' => $nuevoHash, 'id' => $mecanico['id_mecanico']]);
+            $autenticado = true;
+        }
+    }
+
+    if ($autenticado) {
+        unset($mecanico['password']);
         echo json_encode(["status" => "ok", "mecanico" => $mecanico]);
     } else {
-        echo json_encode(["status" => "error", "mensaje" => "Usuario o contraseña incorrectos"]);
+        echo json_encode(["status" => "error", "mensaje" => "Usuario o contraseña incorrectos, o cuenta desactivada."]);
     }
 }
 
 
 
-// Proceso de registro: valida campos obligatorios e inserta un mecánico nuevo
+// Proceso de registro de nuevo mecánico con contraseña encriptada
 if ($accion === 'registro') {
     $nombre       = trim($data['nombre'] ?? '');
     $apellido     = trim($data['apellido'] ?? '');
@@ -42,7 +55,9 @@ if ($accion === 'registro') {
     }
 
     try {
-        $stmt = $pdo->prepare("INSERT INTO mecanicos (nombre, apellido, dni, especialidad, telefono, email, usuario, password) VALUES (:nom, :ape, :dni, :esp, :tel, :mail, :usu, :pass)");
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare("INSERT INTO mecanicos (nombre, apellido, dni, especialidad, telefono, email, usuario, password, activo) 
+                               VALUES (:nom, :ape, :dni, :esp, :tel, :mail, :usu, :pass, 1)");
         $stmt->execute([
             'nom'  => $nombre,
             'ape'  => $apellido,
@@ -51,7 +66,7 @@ if ($accion === 'registro') {
             'tel'  => $telefono,
             'mail' => $email,
             'usu'  => $usuario,
-            'pass' => $password
+            'pass' => $hash
         ]);
 
         echo json_encode([

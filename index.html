@@ -3,18 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menú Principal - Registro de Vehículos</title>
+    <title>Sistema de Gestión - Taller Mecánico</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body>
 
-
-
-    <!-- Barra superior con el título y el usuario mecánico activo -->
+    <!-- BARRA SUPERIOR CON NAVEGACIÓN DE MÓDULOS -->
     <header class="navbar-top">
-        <div class="nav-left">
-            <span class="orden-title">Sistema de Gestión - Menú Principal</span>
+        <div class="nav-left" style="display: flex; align-items: center; gap: 18px;">
+            <span class="orden-title">Taller Mecánico</span>
+            <nav style="display: flex; gap: 8px;">
+                <button type="button" class="nav-modulo-btn active" data-vista="vista-ordenes" style="background: #2979ff; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    <i class="bx bx-clipboard"></i> Órdenes
+                </button>
+                <button type="button" class="nav-modulo-btn" data-vista="vista-catalogos" style="background: #484c52; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    <i class="bx bx-folder-open"></i> Catálogos (ABM)
+                </button>
+                <button type="button" class="nav-modulo-btn" data-vista="vista-reportes" style="background: #484c52; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                    <i class="bx bx-bar-chart-alt-2"></i> Reportes
+                </button>
+            </nav>
         </div>
         <div class="nav-right">
             <div class="mecanico-box" id="boxMecanicoActivo" style="cursor:pointer;" title="Clic para cambiar de cuenta">
@@ -24,13 +33,11 @@
         </div>
     </header>
 
-
-
-    <!-- Ventana modal para iniciar sesión o registrar un mecánico -->
+    <!-- MODAL DE LOGIN / REGISTRO DE MECÁNICO -->
     <div id="modalLogin" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center;">
         <div style="background:white; padding:25px; border-radius:8px; width:340px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
             <h3 id="modalTitulo" style="margin-bottom:15px; color:#222;">Iniciar Sesión Mecánico</h3>
-
+            
             <form id="formAuth">
                 <div id="camposLogin">
                     <input type="text" id="authUsuario" placeholder="Nombre de usuario" style="width:100%; padding:8px; margin-bottom:15px; border:1px solid #ccc; border-radius:4px;">
@@ -54,29 +61,151 @@
         </div>
     </div>
 
-
-
-    <!-- Contenedor principal con buscador, botón de nueva orden y listado de tarjetas -->
-    <main class="contenedor-menu-principal">
+    <!-- ==================================================================== -->
+    <!-- VISTA 1: ÓRDENES DE TRABAJO (ALTA, MODIFICACIÓN Y BAJA)              -->
+    <!-- ==================================================================== -->
+    <main id="vista-ordenes" class="contenedor-menu-principal vista-seccion">
         <section class="seccion-busqueda">
             <div class="search-box">
                 <i class="bx bx-search icon-search"></i>
                 <input type="text" id="inputBuscar" placeholder="Buscar vehículo por patente o nombre del cliente...">
             </div>
-            <button type="button" class="btn-nuevo-registro">+ Nueva Orden</button>
+            <button class="btn-nuevo-registro">+ Nueva Orden</button>
         </section>
 
         <section class="seccion-lista">
-            <h2 class="label-title">Vehículos Registrados</h2>
+            <h2 class="label-title">Órdenes de Trabajo Registradas</h2>
             <div class="contenedor-cards-vehiculos">
-                <!-- Tarjetas cargadas desde la base de datos por JavaScript -->
+                <!-- Se llena dinámicamente -->
             </div>
         </section>
     </main>
 
+    <!-- ==================================================================== -->
+    <!-- VISTA 2: CATÁLOGOS CON ABM COMPLETO (6 ENTIDADES)                    -->
+    <!-- ==================================================================== -->
+    <main id="vista-catalogos" class="contenedor-menu-principal vista-seccion" style="display: none;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="tab-catalogo-btn active" data-entidad="clientes" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #2979ff; background: #2979ff; color: white; font-weight: bold; cursor: pointer;">Clientes</button>
+                    <button type="button" class="tab-catalogo-btn" data-entidad="vehiculos" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f8f9fa; color: #333; font-weight: bold; cursor: pointer;">Vehículos</button>
+                    <button type="button" class="tab-catalogo-btn" data-entidad="servicios" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f8f9fa; color: #333; font-weight: bold; cursor: pointer;">Servicios</button>
+                    <button type="button" class="tab-catalogo-btn" data-entidad="repuestos" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f8f9fa; color: #333; font-weight: bold; cursor: pointer;">Repuestos</button>
+                    <button type="button" class="tab-catalogo-btn" data-entidad="proveedores" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f8f9fa; color: #333; font-weight: bold; cursor: pointer;">Proveedores</button>
+                    <button type="button" class="tab-catalogo-btn" data-entidad="mecanicos" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #ccc; background: #f8f9fa; color: #333; font-weight: bold; cursor: pointer;">Mecánicos</button>
+                </div>
+                <button type="button" id="btnNuevoRegistroCatalogo" class="btn-nuevo-registro" style="padding: 9px 16px;">+ Nuevo Registro</button>
+            </div>
 
+            <div style="overflow-x: auto;">
+                <table id="tablaCatalogo" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead id="theadCatalogo" style="background: #f0f4f8; text-align: left;"></thead>
+                    <tbody id="tbodyCatalogo"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 
-    <!-- Enlace al archivo principal de lógica JavaScript -->
-    <script src="script.js?v=10"></script>
+    <!-- ==================================================================== -->
+    <!-- VISTA 3: REPORTES CON FILTROS POR FECHA, ESTADO Y TOTALES            -->
+    <!-- ==================================================================== -->
+    <main id="vista-reportes" class="contenedor-menu-principal vista-seccion" style="display: none;">
+        <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0; font-size: 18px; color: #222;"><i class="bx bx-line-chart"></i> Reporte de Órdenes y Facturación</h2>
+                <button type="button" id="btnImprimirReporte" style="background: #2979ff; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    <i class="bx bx-printer"></i> Imprimir Reporte
+                </button>
+            </div>
+
+            <!-- BARRA DE FILTROS -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: #f8f9fa; padding: 14px; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 18px;">
+                <div>
+                    <label style="font-size: 11px; font-weight: bold; color: #555;">FECHA DESDE</label>
+                    <input type="date" id="repFechaDesde" style="width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: bold; color: #555;">FECHA HASTA</label>
+                    <input type="date" id="repFechaHasta" style="width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: bold; color: #555;">ESTADO DE ORDEN</label>
+                    <select id="repFiltroEstado" style="width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+                        <option value="Todos">Todos los estados</option>
+                        <option value="Ingresado">Ingresado</option>
+                        <option value="En Arreglo">En Arreglo</option>
+                        <option value="Esperando Repuesto">Esperando Repuesto</option>
+                        <option value="Listo para Entregar">Listo para Entregar</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 11px; font-weight: bold; color: #555;">PATENTE O CLIENTE</label>
+                    <input type="text" id="repFiltroTexto" placeholder="Ej: AH658KG o Juan" style="width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; margin-top: 4px;">
+                </div>
+                <div style="display: flex; align-items: flex-end; gap: 6px;">
+                    <button type="button" id="btnFiltrarReporte" style="flex: 1; background: #2979ff; color: white; border: none; padding: 8px; border-radius: 4px; font-weight: bold; cursor: pointer;">Filtrar</button>
+                    <button type="button" id="btnLimpiarReporte" style="background: #6c757d; color: white; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer;" title="Limpiar filtros">Limpiar</button>
+                </div>
+            </div>
+
+            <!-- TARJETAS DE TOTALES ACUMULADOS -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;">
+                <div style="background: #eef4ff; border-left: 4px solid #2979ff; padding: 12px; border-radius: 6px;">
+                    <small style="color: #555; font-weight: bold;">CANTIDAD DE ÓRDENES</small>
+                    <div id="repTotalCantidad" style="font-size: 20px; font-weight: bold; color: #222; margin-top: 4px;">0</div>
+                </div>
+                <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 12px; border-radius: 6px;">
+                    <small style="color: #555; font-weight: bold;">SUBTOTAL NETO (SIN IVA)</small>
+                    <div id="repTotalNeto" style="font-size: 20px; font-weight: bold; color: #16a34a; margin-top: 4px;">$ 0,00</div>
+                </div>
+                <div style="background: #fffbeb; border-left: 4px solid #d97706; padding: 12px; border-radius: 6px;">
+                    <small style="color: #555; font-weight: bold;">IVA ACUMULADO (21%)</small>
+                    <div id="repTotalIva" style="font-size: 20px; font-weight: bold; color: #d97706; margin-top: 4px;">$ 0,00</div>
+                </div>
+                <div style="background: #2979ff; color: white; padding: 12px; border-radius: 6px;">
+                    <small style="opacity: 0.9; font-weight: bold;">TOTAL FACTURADO</small>
+                    <div id="repTotalFacturado" style="font-size: 20px; font-weight: bold; margin-top: 4px;">$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- TABLA DE RESULTADOS DEL REPORTE -->
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead style="background: #f0f4f8; text-align: left;">
+                        <tr>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">N° Orden</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Fecha Ingreso</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Patente</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Cliente</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Mecánico</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Estado</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd;">Pago</th>
+                            <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">Total c/IVA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyReporte"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL GENÉRICO PARA ALTA / EDICIÓN DE CATÁLOGOS -->
+    <div id="modalCatalogo" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:white; padding:24px; border-radius:10px; width:90%; max-width:430px; box-shadow:0 4px 15px rgba(0,0,0,0.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                <h3 id="modalCatalogoTitulo" style="margin:0; font-size:17px;">Nuevo Registro</h3>
+                <button type="button" id="btnCerrarModalCatalogo" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#666;">&times;</button>
+            </div>
+            <form id="formCatalogo">
+                <div id="camposDinamicosCatalogo"></div>
+                <button type="submit" style="width:100%; background:#2979ff; color:white; border:none; padding:10px; border-radius:5px; font-weight:bold; cursor:pointer; margin-top:12px;">Guardar Registro</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js?v=11"></script>
 </body>
 </html>
